@@ -98,7 +98,8 @@ finishes and shows its card on both profiles (it keeps no numbers: headless Chro
 The page loads behind the Strata web kit's loading shell (`web/strata-kit/strata-loader.js`, vendored from Strata at
 the commit in `web/strata-kit/PIN`, the same commit the engine builds at; `web/strata-kit/SOURCES` lists every
 vendored Strata web file and its pin, `web/strata-kit/update.sh [<strata ref>]` re-vendors them (moving both pins when
-given a ref) and `tools/check-strata-web.sh` checks them in CI): the /play trailer's first frame
+given a ref) and `tools/check-strata-web.sh` checks them in CI; a weekly workflow, `strata-bump.yml`, moves the pins
+to each Strata release in an auto-merging pull request): the /play trailer's first frame
 as a blurred backdrop and real progress with the size. The loader streams `replay-player.wasm` and hands the engine its bytes, or
 (Strata v0.10.0+, when served as `application/wasm`) the module it compiled while streaming, so nothing downloads twice. Without WebGL 2, or when the engine stops or a lost WebGL context does not
 come back, it plays the trailer instead (the still under `prefers-reduced-motion`) and says why; a device drawing
