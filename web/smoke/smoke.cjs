@@ -125,8 +125,18 @@ function check(cond, what) {
       HTMLCanvasElement.prototype.getContext = function (t, o) { return t === "webgl2" ? null : get.call(this, t, o); };
     });
     const p2 = await bare.newPage();
+    // From Strata v0.10.0 the loader starts the .wasm download before its WebGL 2
+    // probe (so the two overlap on a phone) and cancels it when the probe fails.
+    // So a .wasm request may start, but it must be cancelled, never finish; the
+    // glue (replay-player.js) must not be asked for at all.
     const engine = [];
-    p2.on("request", r => { if (/replay-player\.(wasm|js)$/.test(r.url())) engine.push(r.url()); });
+    const wasmStarted = new Set(), wasmCancelled = new Set(), wasmFinished = new Set();
+    p2.on("request", r => {
+      if (/replay-player\.js$/.test(r.url())) engine.push(r.url());
+      if (/replay-player\.wasm$/.test(r.url())) wasmStarted.add(r);
+    });
+    p2.on("requestfailed", r => { if (wasmStarted.has(r)) wasmCancelled.add(r); });
+    p2.on("requestfinished", r => { if (wasmStarted.has(r)) { wasmFinished.add(r); engine.push(r.url() + " (finished)"); } });
     await p2.goto(`${base}?data=${encodeURIComponent(data)}`, { waitUntil: "commit" });
     await p2.waitForFunction(() => window.StrataLoader && StrataLoader.state === "fallback", null, { timeout: 30000 });
     const fb = await p2.evaluate(() => {
@@ -135,7 +145,13 @@ function check(cond, what) {
     });
     await p2.screenshot({ path: path.join(out, "no-webgl2.png") });
     check(/WebGL 2/.test(fb.text) && fb.media && !fb.wide, "without WebGL 2 the shell shows the trailer and says why");
-    check(engine.length === 0, "and nothing of the player downloads");
+    // The cancellation is reported a moment after the fallback shows.
+    for (let i = 0; i < 50 && wasmCancelled.size + wasmFinished.size < wasmStarted.size; i++) await p2.waitForTimeout(100);
+    check(engine.length === 0 && wasmCancelled.size === wasmStarted.size,
+      "and nothing of the player downloads" +
+      (engine.length ? ": " + engine.join(", ") :
+       wasmCancelled.size !== wasmStarted.size ? `: ${wasmStarted.size - wasmCancelled.size} .wasm request(s) not cancelled` :
+       wasmStarted.size ? " (the started .wasm request was cancelled)" : ""));
     await bare.close();
 
     console.log("smoke: all checks passed");
