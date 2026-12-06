@@ -42,7 +42,7 @@ already publish.
 ## Desktop
 
 ```sh
-cmake -S . -B build && cmake --build build -j8        # fetches Strata v0.5.0 (and SDL3)
+cmake -S . -B build && cmake --build build -j8        # fetches Strata v0.13.2 (and SDL3)
 ./build/replay-player path/to/bundle/                  # a usd-web bundle directory (or its replay.json)
 ```
 
@@ -96,14 +96,16 @@ usual. Nothing is sent anywhere. `web/bench.js` is the harness; `web/smoke/bench
 finishes and shows its card on both profiles (it keeps no numbers: headless Chromium draws on the CPU).
 
 The page loads behind the Strata web kit's loading shell (`web/strata-kit/strata-loader.js`, vendored from Strata at
-the commit in `web/strata-kit/PIN`; `web/strata-kit/update.sh <sha>` re-vendors it): the /play trailer's first frame
-as a blurred backdrop and real progress with the size. The loader streams `replay-player.wasm` and hands its bytes to
-the engine, so nothing downloads twice. Without WebGL 2, or when the engine stops or a lost WebGL context does not
+the commit in `web/strata-kit/PIN`, the same commit the engine builds at; `web/strata-kit/SOURCES` lists every
+vendored Strata web file and its pin, `web/strata-kit/update.sh [<strata ref>]` re-vendors them (moving both pins when
+given a ref) and `tools/check-strata-web.sh` checks them in CI): the /play trailer's first frame
+as a blurred backdrop and real progress with the size. The loader streams `replay-player.wasm` and hands the engine its bytes, or
+(Strata v0.10.0+, when served as `application/wasm`) the module it compiled while streaming, so nothing downloads twice. Without WebGL 2, or when the engine stops or a lost WebGL context does not
 come back, it plays the trailer instead (the still under `prefers-reduced-motion`) and says why; a device drawing
 under 12 frames a second is offered the clip without losing the player (not in automated browsers or `?bench` runs).
 `web/strata-boot.js` bridges the classic (non-`MODULARIZE`) build to the loader: the player's `<script>` sits inert
 in `<template id="strata-glue">`, the bridge starts it, and the engine waits in `Module.instantiateWasm` for the
-loader's bytes. `tools/assemble_site.sh` copies both next to the page and stamps the `.wasm`'s size on the template,
+loader's handoff. The bridge is orrery's (pinned in `SOURCES`). `tools/assemble_site.sh` copies both next to the page and stamps the `.wasm`'s size on the template,
 because the arcade compresses on the fly and sends no `Content-Length`.
 
 ## Tests

@@ -22,9 +22,11 @@ option(REPLAY_PLAYER_WITH_USD "Open .usda/.usdc replays with usd-recorder's C++ 
 option(REPLAY_PLAYER_WEB "Build the browser player (Emscripten + Strata's WebGL 2 backend)" OFF)
 option(REPLAY_PLAYER_STRATA_TOOLS "Also build Strata's tools (strata-imgcmp, for the golden images)" OFF)
 
-# Strata v0.5.0 (ABI 1.11): nearest-texel textures (1.10) for fields, filled rectangles (1.11)
-# for the HUD. Fetched at this commit, or taken from -DFETCHCONTENT_SOURCE_DIR_STRATA=<checkout>.
-set(REPLAY_PLAYER_STRATA_REF "2f997acad88d22b1249ee67ed905ba50e6a661e8" CACHE STRING "Strata commit (v0.5.0)")
+# Strata v0.13.2 (ABI 1.21; the player needs 1.11: nearest-texel textures (1.10) for fields, filled
+# rectangles (1.11) for the HUD). Fetched at this commit, or taken from
+# -DFETCHCONTENT_SOURCE_DIR_STRATA=<checkout>. web/strata-kit/update.sh <strata ref> moves it together
+# with web/strata-kit/PIN; tools/check-strata-web.sh fails when the two disagree.
+set(REPLAY_PLAYER_STRATA_REF "992509d55f0c907e437df6e48773f5e583bd1444" CACHE STRING "Strata commit (v0.13.2)")
 # usd-recorder's C++ reader (cpp/reader), for .usda/.usdc. Or -DFETCHCONTENT_SOURCE_DIR_USD_RECORDER=<checkout>.
 set(REPLAY_PLAYER_USD_RECORDER_REF "36ccc065df27fa6f7b00f237c0ab4764b111912d" CACHE STRING "usd-recorder commit")
 

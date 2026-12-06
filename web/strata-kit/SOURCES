@@ -1,0 +1,15 @@
+# Where each vendored Strata web file comes from; web/strata-kit/update.sh
+# fetches them, tools/check-strata-web.sh checks them.
+# <path from repo root>              <source: strata:<path> at PIN, or <owner>/<repo>@<sha>:<path>>
+web/strata-kit/strata-loader.js      strata:web/kit/strata-loader.js
+web/strata-kit/LICENSE               strata:LICENSE
+# Page glue for a classic Emscripten build, first written in orrery; this is the
+# variant from orrery#58, which takes either handoff of the loader: wasmBinary
+# (Strata v0.7-v0.9, or a .wasm not served as application/wasm) or
+# instantiateWasm around the module it compiled while streaming (v0.10.0+).
+web/strata-boot.js                   Preponderous-Software/orrery@88d90ec65bd16bac63dbd23034d9b9267afca704:web/strata-boot.js
+# The vendoring script and its CI check (Strata's web/kit/, strata#139), pinned
+# on their own until a Strata release carries them; a later pin move to such a
+# release re-pins them to strata: when they are unchanged there.
+web/strata-kit/update.sh             Preponderous-Software/strata@75694929d52f063e96753de5bddec32f2835e8be:web/kit/update.sh
+tools/check-strata-web.sh            Preponderous-Software/strata@75694929d52f063e96753de5bddec32f2835e8be:web/kit/check-strata-web.sh

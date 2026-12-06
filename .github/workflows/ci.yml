@@ -65,7 +65,7 @@ jobs:
         run: python tests/cross_decode.py --decode build/replay-decode tests/data/scenario tests/data/scenario-every3 tests/corpus/*/ fresh/*/
 
   desktop:
-    # The desktop player on Strata v0.5.0, headless on llvmpipe: every corpus replay drawn at fixed
+    # The desktop player on Strata v0.13.2, headless on llvmpipe: every corpus replay drawn at fixed
     # ticks and compared with the goldens by Strata's strata-imgcmp.
     name: Desktop player (Linux, headless goldens)
     runs-on: ubuntu-24.04
