@@ -42,7 +42,7 @@ already publish.
 ## Desktop
 
 ```sh
-cmake -S . -B build && cmake --build build -j8        # fetches Strata v0.13.2 (and SDL3)
+cmake -S . -B build && cmake --build build -j8        # fetches Strata v0.14.0 (and SDL3)
 ./build/replay-player path/to/bundle/                  # a usd-web bundle directory (or its replay.json)
 ```
 
