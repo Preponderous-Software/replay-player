@@ -128,6 +128,26 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
   }
   function state() { return JSON.parse(M.UTF8ToString(call("rp_state"))); }
 
+  // ---- arcade milestones ----
+  // The real uses of the player, each announced once a page load. Nothing outside the arcade
+  // listens. (tests/milestones.cjs runs this block.)
+  // BEGIN milestones
+  const announced = new Set();
+  let sought = false;
+  function reached(id) {
+    try {
+      if (announced.has(id) || (window.StrataBench && StrataBench.requested)) return;  // ?bench drives itself
+      announced.add(id);
+      window.dispatchEvent(new CustomEvent("arcade:reached", { detail: id }));
+    } catch (e) {}
+  }
+  function scrubbed() { sought = true; reached("used-timeline"); }
+  // Called as playback draws: the last sample counts only if the visitor never jumped about.
+  function played(sample, samples) {
+    if (!sought && samples > 1 && sample >= samples - 1) reached("watched-to-end");
+  }
+  // END milestones
+
   // ---- controls (usd-web's markup and classes) ----
   function buildControls() {
     const host = $("bar");
@@ -141,8 +161,8 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
     const spd = el("button", "uwr-btn uwr-speed"); spd.type = "button"; spd.setAttribute("aria-label", "Playback speed");
     const label = el("span", "uwr-tick"); label.setAttribute("aria-live", "off");
     play.onclick = () => (hook.playing ? pause() : play_());
-    spd.onclick = () => { const i = SPEEDS.indexOf(speed); setSpeed(SPEEDS[(i + 1) % SPEEDS.length]); };
-    range.oninput = () => { call("rp_seek_sample", Number(range.value)); render(); };
+    spd.onclick = () => { reached("changed-speed"); const i = SPEEDS.indexOf(speed); setSpeed(SPEEDS[(i + 1) % SPEEDS.length]); };
+    range.oninput = () => { scrubbed(); call("rp_seek_sample", Number(range.value)); render(); };
     host.append(play, range, spd, label);
     ui = { play, range, spd, label };
   }
@@ -207,8 +227,8 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
     if (!doc || e.defaultPrevented || e.target && /^(BUTTON|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     if (e.target && e.target.tagName === "INPUT" && e.target !== (ui && ui.range)) return;
     if (e.key === " " || e.key === "k") { e.preventDefault(); hook.playing ? pause() : play_(); }
-    else if (e.key === "ArrowRight" && e.target !== (ui && ui.range)) { call("rp_step", 1); render(); }
-    else if (e.key === "ArrowLeft" && e.target !== (ui && ui.range)) { call("rp_step", -1); render(); }
+    else if (e.key === "ArrowRight" && e.target !== (ui && ui.range)) { sought = true; call("rp_step", 1); render(); }
+    else if (e.key === "ArrowLeft" && e.target !== (ui && ui.range)) { sought = true; call("rp_step", -1); render(); }
   });
 
   function resize() {
@@ -220,7 +240,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
   function loop(now) {
     const dt = last === null ? 0 : (now - last) / 1000;
     last = now;
-    if (call("rp_frame", dt, 0)) { hook.frames++; update(); }
+    if (call("rp_frame", dt, 0)) { hook.frames++; update(); played(hook.sample, doc.samples); }
     requestAnimationFrame(loop);
   }
 
@@ -249,6 +269,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
     }
     sel.value = data;
     sel.onchange = () => {
+      reached("switched-replay");
       const q = new URLSearchParams(location.search);
       q.set("data", sel.value); q.delete("at");
       location.search = q.toString();
@@ -284,7 +305,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
     }
     await loadChunk(0);
     buildControls();
-    if (params.has("at")) call("rp_seek", Number(params.get("at")));
+    if (params.has("at")) { sought = true; call("rp_seek", Number(params.get("at"))); }
     render();
     hook.ready = true;
     StrataBoot.ready();

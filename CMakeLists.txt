@@ -102,6 +102,11 @@ if(REPLAY_PLAYER_BUILD_TESTS)
     endif()
     add_test(NAME ${t} COMMAND test_${t} "${CMAKE_CURRENT_SOURCE_DIR}/tests/data")
   endforeach()
+  # The browser page's arcade milestones (web/index.html), run under Node.
+  find_program(REPLAY_PLAYER_NODE NAMES node nodejs)
+  if(REPLAY_PLAYER_NODE)
+    add_test(NAME web_milestones COMMAND "${REPLAY_PLAYER_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/milestones.cjs")
+  endif()
 endif()
 
 if(REPLAY_PLAYER_WITH_STRATA OR REPLAY_PLAYER_WEB)
