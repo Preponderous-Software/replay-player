@@ -81,6 +81,9 @@ Every push to `main` deploys the site to <https://replay-player.play.danielsteph
 `browser.yml`). The page offers the replays listed in `web/replays/index.json` in a picker and opens the first;
 [web/replays/SOURCES.md](web/replays/SOURCES.md) says where each came from.
 
+The page announces `used-timeline`, `changed-speed`, `switched-replay` and `watched-to-end` as `arcade:reached`
+events, each once a page load (`tests/milestones.cjs`); only arcade listens.
+
 Emscripten 6.0.11 (Strata's pin). The page takes `?data=<relative bundle dir>/`, `speed`, `autoplay=0`, `at=<tick>`,
 `interpolate=0` and `shadows=0|1` (shadows are off by default on touch screens). Its layout, controls and test hook
 (`window.__usdWebReplay`) are usd-web's `viewer/replay.html`, so one page can stand in for the other. The `.wasm` is
