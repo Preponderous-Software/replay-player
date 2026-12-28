@@ -26,7 +26,7 @@ option(REPLAY_PLAYER_STRATA_TOOLS "Also build Strata's tools (strata-imgcmp, for
 # rectangles (1.11) for the HUD). Fetched at this commit, or taken from
 # -DFETCHCONTENT_SOURCE_DIR_STRATA=<checkout>. web/strata-kit/update.sh <strata ref> moves it together
 # with web/strata-kit/PIN; tools/check-strata-web.sh fails when the two disagree.
-set(REPLAY_PLAYER_STRATA_REF "d1e149e0b99fefb70c589fc0074a3466660156b7" CACHE STRING "Strata commit (v0.14.0)")
+set(REPLAY_PLAYER_STRATA_REF "32f27c4900e732b3ce0be4c27884078c74f8d213" CACHE STRING "Strata commit (v0.14.0)")
 # usd-recorder's C++ reader (cpp/reader), for .usda/.usdc. Or -DFETCHCONTENT_SOURCE_DIR_USD_RECORDER=<checkout>.
 set(REPLAY_PLAYER_USD_RECORDER_REF "36ccc065df27fa6f7b00f237c0ab4764b111912d" CACHE STRING "usd-recorder commit")
 
